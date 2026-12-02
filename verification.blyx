@@ -1,0 +1,38 @@
+// Return zero on success or the one-based number of the first failed installation check.
+use std::cli;
+use swiftlet;
+use router;
+use std::text;
+
+pub fn swiftlet_verify_install() -> i64 {
+    let routes = text_lines("POST /a/:key\nGET /a/fixed\nGET /a/:key\nGET /a/:key\nGET /\nBOGUS /invalid");
+    let ok = sw_dispatch(routes, "POST", "/a/jane?x=1");
+    if !(args_at(ok, 0) == "200" && args_at(ok, 2) == "GET, POST") { return 1; }
+    if !(sw_param(args_at(ok, 1), "/a/jane?x=1", "key") == "jane") { return 2; }
+    if !(args_at(sw_dispatch(routes, "POST", "/a/fixed"), 0) == "405") { return 3; }
+    if !(args_at(sw_dispatch(routes, "POST", "/a/fixed"), 2) == "GET") { return 4; }
+    if !(args_at(sw_dispatch(routes, "GET", "/a/"), 0) == "404") { return 5; }
+    if !(args_at(sw_dispatch(routes, "GET", ""), 0) == "404") { return 6; }
+    if !(args_at(sw_dispatch(routes, "GET", "/"), 0) == "200") { return 7; }
+    if !(args_at(sw_dispatch(routes, "HEAD", "/"), 0) == "405") { return 8; }
+    if !(args_at(sw_dispatch(routes, "GET", "/invalid"), 0) == "404") { return 9; }
+    if !(sw_enable(sw_enable(0, "DELETE"), "DELETE") == 32) { return 10; }
+    if !(sw_param("/a/:id", "/b/42", "id") == "") { return 11; }
+    0
+}
+
+// Describe a failing installation check without writing to standard output.
+pub fn swiftlet_check_name(code: i64) -> str {
+    if code == 1 { return "matching resource and Allow"; }
+    if code == 2 { return "captures exclude query"; }
+    if code == 3 { return "literal takes priority even for other methods"; }
+    if code == 4 { return "Allow belongs to selected resource"; }
+    if code == 5 { return "empty parameter"; }
+    if code == 6 { return "path must start with slash"; }
+    if code == 7 { return "root"; }
+    if code == 8 { return "explicit HEAD policy"; }
+    if code == 9 { return "unsupported registration ignored"; }
+    if code == 10 { return "repeated method"; }
+    if code == 11 { return "non-matching template"; }
+    ""
+}

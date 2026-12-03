@@ -1,0 +1,45 @@
+use std::cli;
+use std::text;
+use swiftlet;
+
+// Keep the accumulator negative so the signed minimum can be represented.
+fn batch_integer(raw: str, validate: bool) -> i64 {
+    let negative = text_starts(raw, "-");
+    let mut digits = raw;
+    if negative { digits = text_after(raw, "-"); }
+    else if text_starts(raw, "+") { digits = text_after(raw, "+"); }
+    if digits == "" { return 0; }
+    let mut limit = -9223372036854775807;
+    if negative { limit -= 1; }
+    let mut value = 0;
+    while digits != "" {
+        let mut digit = 0;
+        while digit < 10 && !text_starts(digits, int_text(digit)) { digit += 1; }
+        if digit == 10 || value < limit / 10 { return 0; }
+        value *= 10;
+        if value < limit + digit { return 0; }
+        value -= digit;
+        digits = text_after(digits, int_text(digit));
+    }
+    if validate { return 1; }
+    if negative { return value; }
+    return 0 - value;
+}
+
+pub fn swiftlet_batch_header() -> str { "found\tmask\tmethod" }
+
+// A leading zero marks success. Nonzero status identifies a recoverable input problem.
+pub fn swiftlet_batch_record(row: str) -> vector {
+    let fields = text_split(row, "\t");
+    if args_len(fields) != 3 { return [-1]; }
+    let raw_found = text_trim(args_at(fields, 0));
+    if raw_found != "true" && raw_found != "false" { return [1]; }
+    let found = raw_found == "true";
+    let raw_mask = text_trim(args_at(fields, 1));
+    if batch_integer(raw_mask, true) == 0 { return [2]; }
+    let mask = batch_integer(raw_mask, false);
+    let raw_method = text_trim(args_at(fields, 2));
+    let method = raw_method;
+    let result = sw_status(found, mask, method);
+    [0, result]
+}

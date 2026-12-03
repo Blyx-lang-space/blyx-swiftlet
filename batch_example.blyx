@@ -1,0 +1,7 @@
+use batch;
+
+fn main() {
+    println!(swiftlet_batch_header());
+    println!(swiftlet_batch_record("true\t1\tGET"));
+    println!(swiftlet_batch_record("false\t1\tGET"));
+}

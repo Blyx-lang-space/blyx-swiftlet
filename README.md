@@ -130,3 +130,5 @@ To process a UTF-8 file, run `blyxc native-run vendor/swiftlet/batch_cli.blyx --
 The batch command also accepts a wider table with the required columns in any order. For this operation include `found, mask, method`. Extra fields such as a trace identifier are ignored. Missing or repeated required column names reject the header. A row with a different physical field count receives status −1, and subsequent rows still run. Field-specific errors use the original operation's parameter order.
 
 For imports, call `swiftlet_bind_columns(header)` once and pass the result to `swiftlet_bound_record(binding, row)` from `vendor::swiftlet::window`. An empty binding signals an invalid header. Run `blyxc native-run vendor/swiftlet/batch_cli.blyx -- vendor/swiftlet/window_sample.tsv` to try a reordered export.
+
+[Native demo, downloads and TSV file input](CLI.md)

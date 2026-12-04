@@ -1,0 +1,3 @@
+trace_id	method	mask	found
+request-42	GET	1	true
+request-42	GET	1	false
